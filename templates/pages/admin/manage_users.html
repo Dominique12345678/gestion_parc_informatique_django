@@ -1,72 +1,14 @@
 {% extends "admin_base.html" %}
 {% block admin_content %}
-<div class="fade-in">
-    <div class="flex items-center justify-between mb-12">
-        <div>
-            <h1 class="text-5xl font-black text-[var(--text)] tracking-tighter uppercase italic leading-none mb-3">Contrôle <span class="text-emerald-500">Accès</span></h1>
-            <p class="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.3em]">Habilitations et Gouvernance des Privilèges</p>
-        </div>
-        <a href="{% url 'admin_dashboard' %}" class="px-6 py-2.5 bg-[var(--glass)] hover:bg-[var(--glass-hover)] text-[var(--text-muted)] hover:text-[var(--text)] border border-[var(--glass-border)] rounded-xl transition-all text-[10px] uppercase font-black tracking-widest">
-            Espace Admin
-        </a>
-    </div>
-
-    <div class="glass-card p-8 relative overflow-hidden">
-        <div class="overflow-x-auto p-2">
-            <table class="w-full text-left modern-table">
-                <thead>
-                    <tr class="text-[var(--text-muted)] text-[9px] font-black uppercase tracking-[0.3em] border-b border-[var(--glass-border)]">
-                        <th class="p-6">Utilisateur</th>
-                        <th class="p-6">Coordonnées</th>
-                        <th class="p-6">Statut Vérif.</th>
-                        <th class="p-6">Privilège Actuel</th>
-                        <th class="p-6 text-right">Assignation</th>
-                    </tr>
-                </thead>
-                <tbody class="text-xs font-bold divide-y divide-white/[0.02]">
-                    {% for user in users %}
-                    <tr class="hover:bg-white/[0.01] transition-all group/us">
-                        <td class="p-6">
-                            <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center text-white font-black uppercase shadow-[0_0_15px_rgba(37,99,235,0.2)] group-hover/us:scale-110 transition-transform">
-                                    {{ user.username|slice:":1" }}
-                                </div>
-                                <div class="text-[var(--text)] tracking-tight font-black uppercase italic">{{ user.username }}</div>
-                            </div>
-                        </td>
-                        <td class="p-6 text-[var(--text-muted)] italic font-medium">{{ user.email }}</td>
-                        <td class="p-6">
-                            {% if user.is_verified %}
-                                <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-[8px] font-black uppercase tracking-widest">Vérifié</span>
-                            {% else %}
-                                <span class="px-3 py-1 bg-red-500/10 text-red-500 border border-red-500/20 rounded-full text-[8px] font-black uppercase tracking-widest">En Attente</span>
-                            {% endif %}
-                        </td>
-                        <td class="p-6">
-                            <span class="text-blue-400 font-black uppercase tracking-widest text-[9px]">
-                                {{ user.role.get_name_display|default:"Accès Standard" }}
-                            </span>
-                        </td>
-                        <td class="p-6 text-right">
-                            <form method="POST" action="{% url 'admin_manage_users' %}" class="flex items-center justify-end gap-3">
-                                {% csrf_token %}
-                                <input type="hidden" name="user_id" value="{{ user.id }}">
-                                <select name="role_id" class="bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-xl text-[var(--text)] text-[9px] font-black uppercase tracking-widest py-2 px-4 focus:ring-1 focus:ring-blue-500 outline-none transition-all">
-                                    <option value="">-- Retirer --</option>
-                                    {% for role in roles %}
-                                    <option value="{{ role.id }}" {% if user.role.id == role.id %}selected{% endif %}>{{ role.get_name_display }}</option>
-                                    {% endfor %}
-                                </select>
-                                <button type="submit" class="p-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-all shadow-[0_0_15px_rgba(37,99,235,0.2)] active:scale-95">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+<header class="head"><div><h1>Comptes et rôles</h1><p>Le rôle décide de ce que chacun peut voir et faire.</p></div></header>
+<div class="table"><table>
+    <thead><tr><th>Personne</th><th>E-mail</th><th>Compte</th><th>Rôle</th><th>Changer le rôle</th></tr></thead>
+    <tbody>{% for u in users %}<tr>
+        <td class="lead"><div style="display:flex;gap:.8rem;align-items:center"><span class="av">{{ u.username|slice:":1" }}</span><div><h3>{{ u.get_full_name|default:u.username }}</h3><span class="mute small">{{ u.username }}</span></div></div></td>
+        <td data-l="E-mail">{{ u.email }}</td>
+        <td data-l="Compte">{% if u.is_verified %}<span class="badge ok"><i class="dot"></i>Vérifié</span>{% else %}<span class="badge fix"><i class="dot"></i>En attente</span>{% endif %}</td>
+        <td data-l="Rôle">{{ u.role.get_name_display|default:"Aucun" }}</td>
+        <td>{% if u.is_admin or u.is_superuser %}<span class="mute">Administrateur, non modifiable</span>{% else %}<form method="POST" action="{% url 'admin_manage_users' %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.id }}"><select name="role_id" aria-label="Nouveau rôle de {{ u.username }}"><option value="">Aucun rôle</option>{% for role in roles %}<option value="{{ role.id }}"{% if u.role.id == role.id %} selected{% endif %}>{{ role.get_name_display }}</option>{% endfor %}</select><button class="btn" type="submit">Enregistrer</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+</table></div>
 {% endblock %}

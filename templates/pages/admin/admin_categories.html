@@ -1,80 +1,14 @@
 {% extends "admin_base.html" %}
 {% block admin_content %}
-<div class="fade-in">
-    <div class="flex items-center justify-between mb-12">
-        <div>
-            <h1 class="text-5xl font-black text-[var(--text)] tracking-tighter uppercase italic leading-none mb-3">Classification <span class="text-emerald-500">Actifs</span></h1>
-            <p class="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.3em]">Taxonomie et Structuration du Parc IT</p>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        <!-- Colonne Formulaire -->
-        <div class="md:col-span-1">
-            <div class="glass-card p-10 relative overflow-hidden group">
-                <div class="absolute -top-10 -left-10 w-40 h-40 bg-emerald-500/5 rounded-full blur-3xl group-hover:bg-emerald-500/10 transition-all duration-700"></div>
-                <h3 class="text-sm font-black text-[var(--text)] uppercase tracking-[0.2em] mb-10 italic relative z-10">Indexer une Famille</h3>
-                
-                <form method="POST" class="space-y-8 relative z-10">
-                    {% csrf_token %}
-                    {% for field in form %}
-                    <div class="space-y-3">
-                        <label class="block text-[var(--text-muted)] text-[9px] font-black uppercase tracking-[0.3em] ml-2">{{ field.label }}</label>
-                        <div class="group/inp">
-                            {{ field }}
-                        </div>
-                    </div>
-                    {% endfor %}
-                    <button type="submit" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl shadow-[0_20px_40px_rgba(16,185,129,0.2)] transition-all uppercase text-[10px] tracking-[0.2em] active:scale-95">
-                        Valider l'Entrée
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Colonne Liste -->
-        <div class="md:col-span-2">
-            <div class="glass-card p-8 relative overflow-hidden">
-                <div class="overflow-x-auto p-2">
-                    <table class="w-full text-left modern-table">
-                        <thead>
-                            <tr class="text-[var(--text-muted)] text-[9px] font-black uppercase tracking-[0.3em] border-b border-[var(--glass-border)]">
-                                <th class="p-6">Dénomination</th>
-                                <th class="p-6 text-center">Déploiement</th>
-                                <th class="p-6 text-right">Actions Tactiques</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-xs font-bold divide-y divide-white/[0.02]">
-                            {% for cat in categories %}
-                            <tr class="hover:bg-white/[0.01] transition-all group/it">
-                                <td class="p-6 font-black text-[var(--text)] uppercase italic tracking-tight group-hover/it:text-emerald-400 transition-colors">{{ cat.name }}</td>
-                                <td class="p-6 text-center">
-                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-white/5 border border-white/10 text-emerald-400 font-mono text-[10px] font-black group-hover/it:border-emerald-500/50 transition-colors">
-                                        {{ cat.device_set.count|stringformat:"02d" }}
-                                    </span>
-                                </td>
-                                <td class="p-6 text-right">
-                                    <div class="flex justify-end gap-4 opacity-40 group-hover/it:opacity-100 transition-opacity">
-                                        <a href="{% url 'admin_edit_category' cat.id %}" class="w-8 h-8 flex items-center justify-center bg-white/5 hover:bg-blue-600/20 text-blue-400 rounded-xl transition-all border border-white/5" title="Modifier">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                        </a>
-                                        <form method="POST" action="{% url 'admin_delete_category' cat.id %}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
-                                            {% csrf_token %}
-                                            <button type="submit" class="w-8 h-8 flex items-center justify-center bg-white/5 hover:bg-red-600/20 text-red-500 rounded-xl transition-all border border-white/5" title="Supprimer">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr><td colspan="3" class="p-20 text-center text-[10px] font-black text-[var(--text-muted)] uppercase tracking-widest italic">Nébuleuse vide : Aucune catégorie indexée.</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+<header class="head"><div><h1>Catégories</h1><p>Elles servent à classer l'inventaire et à surveiller le stock.</p></div></header>
+<div class="two">
+    <form method="POST" class="panel form"><h2>Nouvelle catégorie</h2>{% csrf_token %}{% include 'components/_fields.html' %}<button class="btn main" type="submit">Ajouter la catégorie</button></form>
+    <div class="table"><table>
+        <thead><tr><th>Nom</th><th>Équipements</th><th><span class="sr">Actions</span></th></tr></thead>
+        <tbody>{% for cat in categories %}<tr>
+            <td class="lead"><h3>{{ cat.name }}</h3></td><td data-l="Équipements">{{ cat.device_set.count }}</td>
+            <td><div class="acts"><a class="btn icon" href="{% url 'admin_edit_category' cat.id %}" title="Modifier" aria-label="Modifier"><svg class="i"><use href="#edit"/></svg></a><form method="POST" action="{% url 'admin_delete_category' cat.id %}" onsubmit="return confirm('Supprimer cette catégorie ?');">{% csrf_token %}<button class="btn icon danger" type="submit" title="Supprimer" aria-label="Supprimer"><svg class="i"><use href="#trash"/></svg></button></form></div></td>
+        </tr>{% empty %}<tr><td colspan="3" class="empty">Aucune catégorie.</td></tr>{% endfor %}</tbody>
+    </table></div>
 </div>
 {% endblock %}

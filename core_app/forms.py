@@ -5,16 +5,18 @@ class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ['name']
+        labels = {'name': 'Nom de la catégorie'}
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4 placeholder-[var(--text-muted)]', 'placeholder': 'Nom de la catégorie (ex: Ordinateur Portable)'}),
+            'name': forms.TextInput(attrs={'placeholder': 'Nom de la catégorie (ex: Ordinateur Portable)'}),
         }
 
 class TicketAssignmentForm(forms.ModelForm):
     class Meta:
         model = Ticket
         fields = ['assigned_to']
+        labels = {'assigned_to': 'Technicien'}
         widgets = {
-            'assigned_to': forms.Select(attrs={'class': 'form-select w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
+            'assigned_to': forms.Select(),
         }
 
     def __init__(self, *args, **kwargs):
@@ -27,11 +29,12 @@ class DeviceForm(forms.ModelForm):
     class Meta:
         model = Device
         fields = ['name', 'serial_number', 'category', 'image']
+        labels = {'category': 'Catégorie', 'image': 'Photo (facultatif)'}
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4', 'placeholder': 'Marque et Modèle'}),
-            'serial_number': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4', 'placeholder': 'Numéro de série unique'}),
-            'category': forms.Select(attrs={'class': 'form-select w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
-            'image': forms.FileInput(attrs={'class': 'form-input w-full text-[var(--text)] mb-4'}),
+            'name': forms.TextInput(attrs={'placeholder': 'Marque et Modèle'}),
+            'serial_number': forms.TextInput(attrs={'placeholder': 'Numéro de série unique'}),
+            'category': forms.Select(),
+            'image': forms.FileInput(),
         }
 
     def __init__(self, *args, **kwargs):
@@ -43,19 +46,21 @@ class DeviceAssignmentForm(forms.ModelForm):
     class Meta:
         model = Device
         fields = ['assigned_to', 'status']
+        labels = {'assigned_to': 'Utilisateur', 'status': 'État'}
         widgets = {
-            'status': forms.Select(attrs={'class': 'form-select w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
-            'assigned_to': forms.Select(attrs={'class': 'form-select w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
+            'status': forms.Select(),
+            'assigned_to': forms.Select(),
         }
 
 class TicketForm(forms.ModelForm):
     class Meta:
         model = Ticket
         fields = ['device', 'description', 'priority']
+        labels = {'device': 'Appareil', 'priority': 'Priorité'}
         widgets = {
-            'device': forms.Select(attrs={'class': 'form-select w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4 py-3 px-4'}),
-            'description': forms.Textarea(attrs={'class': 'form-textarea w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4 py-3 px-4', 'rows': 4}),
-            'priority': forms.Select(attrs={'class': 'form-select w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4 py-3 px-4'}),
+            'device': forms.Select(),
+            'description': forms.Textarea(attrs={'rows': 4}),
+            'priority': forms.Select(),
         }
 
     def __init__(self, *args, **kwargs):
@@ -69,9 +74,10 @@ class MaintenanceReportForm(forms.ModelForm):
     class Meta:
         model = MaintenanceReport
         fields = ['action_taken', 'cost']
+        labels = {'cost': 'Coût (FCFA)'}
         widgets = {
-            'action_taken': forms.Textarea(attrs={'class': 'form-textarea w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4', 'required': 'required', 'placeholder': 'Décrivez précisément les actions effectuées...'}),
-            'cost': forms.NumberInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4', 'step': '0.01', 'placeholder': 'Coût éventuel (CFA)'}),
+            'action_taken': forms.Textarea(attrs={'required': 'required', 'placeholder': 'Décrivez précisément les actions effectuées...'}),
+            'cost': forms.NumberInput(attrs={'step': '0.01', 'placeholder': 'Coût éventuel (CFA)'}),
         }
 
 class UserRoleForm(forms.ModelForm):
@@ -79,17 +85,18 @@ class UserRoleForm(forms.ModelForm):
         model = User
         fields = ['role']
         widgets = {
-            'role': forms.Select(attrs={'class': 'form-select bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] text-sm py-1 px-2'}),
+            'role': forms.Select(),
         }
 
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['username', 'first_name', 'last_name', 'phone']
+        labels = {'phone': 'Téléphone'}
         widgets = {
-            'username': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
-            'first_name': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
-            'last_name': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
-            'phone': forms.TextInput(attrs={'class': 'form-input w-full bg-[var(--sidebar-bg)] border border-[var(--glass-border)] rounded-lg text-[var(--text)] mb-4'}),
+            'username': forms.TextInput(),
+            'first_name': forms.TextInput(),
+            'last_name': forms.TextInput(),
+            'phone': forms.TextInput(),
         }
 

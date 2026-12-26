@@ -88,6 +88,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.template.context_processors.csrf',
                 'django.contrib.messages.context_processors.messages',
+                'core_app.context_processors.google_login',
             ],
         },
     },
@@ -169,7 +170,8 @@ CACHES = {
 # ==========================================
 # CONFIGURATION EMAIL SMTP (Ex: Gmail)
 # ==========================================
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Sans mot de passe d'application, les e-mails s'affichent dans la console (développement)
+EMAIL_BACKEND = 'django.core.mail.backends.%s.EmailBackend' % ('smtp' if os.getenv('EMAIL_HOST_PASSWORD') else 'console')
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
@@ -182,7 +184,7 @@ SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APP': {
             'client_id': os.getenv('GOOGLE_CLIENT_ID'),
-            'secret': os.getenv('GOOGLE_SECRET'),
+            'secret': os.getenv('GOOGLE_CLIENT_SECRET') or os.getenv('GOOGLE_SECRET'),
             'key': ''
         },
         'SCOPE': [

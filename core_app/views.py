@@ -2,7 +2,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Count
 from django.db import models
 import random
 import csv
@@ -12,10 +11,13 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 
-from django.core.cache import cache
+from . import stats
 from .models import User, Role, Device, Ticket, MaintenanceReport, Category, DeviceHistory, TicketChat
 from .forms import DeviceForm, TicketForm, MaintenanceReportForm, UserRoleForm, CategoryForm, DeviceAssignmentForm, ProfileForm, TicketAssignmentForm
 from .decorators import admin_required, technician_required, verified_required, head_technician_required
+
+# Tri par urgence : trier le texte mettrait HIGH après MEDIUM et LOW
+URGENCE = models.Case(models.When(priority='HIGH', then=0), models.When(priority='MEDIUM', then=1), default=2)
 
 # ==========================================
 # 1. AUTHENTIFICATION & REDIRECTIONS BASE
@@ -110,39 +112,15 @@ def profile_view(request):
 # ==========================================
 @admin_required
 def admin_dashboard(request):
-    """Tableau de bord de l'administrateur avec alertes de stock et cache"""
-    # Récupérer les stats depuis le cache pour optimiser
-    context = cache.get('admin_dashboard_stats')
-    
-    if not context:
-        categories = Category.objects.annotate(
-            device_count=Count('device', filter=models.Q(device__is_deleted=False)),
-            available_count=Count('device', filter=models.Q(device__is_deleted=False, device__status='AVAILABLE'))
-        )
-        
-        # Alertes : Moins de 2 disponibles dans une catégorie
-        stock_alerts = [cat for cat in categories if cat.available_count < 2 and cat.device_count > 0]
-
-        context = {
-            'total_users': User.objects.count(),
-            'total_devices': Device.objects.filter(is_deleted=False).count(),
-            'available_devices': Device.objects.filter(status='AVAILABLE', is_deleted=False).count(),
-            'assigned_devices': Device.objects.filter(status='ASSIGNED', is_deleted=False).count(),
-            'maintenance_devices': Device.objects.filter(status='MAINTENANCE', is_deleted=False).count(),
-            'broken_devices': Device.objects.filter(status='BROKEN', is_deleted=False).count(),
-            'pending_tickets': Ticket.objects.filter(is_resolved=False, is_deleted=False).count(),
-            'resolved_tickets': Ticket.objects.filter(is_resolved=True, is_deleted=False).count(),
-            'high_priority_tickets': Ticket.objects.filter(priority='HIGH', is_deleted=False).count(),
-            'normal_priority_tickets': Ticket.objects.filter(priority='NORMAL', is_deleted=False).count(),
-            'recent_tickets': list(Ticket.objects.filter(is_deleted=False).order_by('-created_at')[:5]),
-            'recent_devices': list(Device.objects.filter(is_deleted=False).order_by('-created_at')[:5]),
-            'categories_stats': list(categories),
-            'stock_alerts': stock_alerts,
-        }
-        # On garde les stats en mémoire pendant 5 minutes
-        cache.set('admin_dashboard_stats', context, 300)
-
-    return render(request, 'pages/admin/dashboard_admin.html', context)
+    """Tableau de bord : indicateurs et graphiques, filtrés par période et par catégorie."""
+    periode = request.GET.get('periode', '12')
+    periode = periode if periode in stats.PERIODES else '12'
+    categorie = request.GET.get('categorie', '')
+    categorie = int(categorie) if categorie.isdecimal() else None
+    return render(request, 'pages/admin/dashboard_admin.html', {
+        **stats.tableau(periode, categorie), 'periode': periode, 'periodes': stats.PERIODES.items(),
+        'categorie': categorie, 'categories': Category.objects.filter(is_deleted=False).order_by('name'),
+    })
 
 @admin_required
 def admin_manage_users(request):
@@ -283,6 +261,8 @@ def admin_tickets(request):
     tickets = Ticket.objects.filter(is_deleted=False).order_by('-created_at')
     return render(request, 'pages/admin/admin_tickets.html', {
         'tickets': tickets,
+        'open_count': tickets.filter(is_resolved=False).count(),
+        'resolved_count': tickets.filter(is_resolved=True).count(),
         'base_template': "admin_base.html"
     })
 
@@ -307,11 +287,11 @@ def tech_dashboard(request):
     """Tableau de bord technicien : filtré selon le rôle"""
     if request.user.is_head_technician():
         # Le technicien principal voit tout ce qui est ouvert
-        open_tickets = Ticket.objects.filter(is_resolved=False).order_by('-priority', 'created_at')
+        open_tickets = Ticket.objects.filter(is_resolved=False).order_by(URGENCE, 'created_at')
         unassigned_tickets = Ticket.objects.filter(is_resolved=False, assigned_to=None).count()
     else:
         # Un technicien simple ne voit que ce qui lui est assigné
-        open_tickets = Ticket.objects.filter(is_resolved=False, assigned_to=request.user).order_by('-priority', 'created_at')
+        open_tickets = Ticket.objects.filter(is_resolved=False, assigned_to=request.user).order_by(URGENCE, 'created_at')
         unassigned_tickets = 0
 
     devices_maintenance = Device.objects.filter(status='MAINTENANCE')
@@ -354,7 +334,7 @@ def tech_assign_ticket(request, pk):
 @technician_required
 def tech_tickets(request):
     """Liste complète des tickets (non supprimés)"""
-    tickets = Ticket.objects.filter(is_deleted=False).order_by('is_resolved', 'priority', '-created_at')
+    tickets = Ticket.objects.filter(is_deleted=False).order_by('is_resolved', URGENCE, '-created_at')
     return render(request, 'pages/tech/tickets.html', {
         'tickets': tickets,
         'base_template': "admin_base.html"
@@ -659,7 +639,7 @@ def export_devices_csv(request):
 def export_tickets_pdf(request):
     """Génération d'un rapport PDF des tickets ouverts"""
     from xhtml2pdf import pisa
-    tickets = Ticket.objects.filter(is_deleted=False).order_by('-priority', '-created_at')
+    tickets = Ticket.objects.filter(is_deleted=False).order_by(URGENCE, '-created_at')
     html = render_to_string('pages/admin/export_tickets_pdf.html', {'tickets': tickets})
     
     response = HttpResponse(content_type='application/pdf')

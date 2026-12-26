@@ -1,0 +1,1 @@
+{% if status == 'AVAILABLE' %}<span class="badge ok"><i class="dot"></i>En stock</span>{% elif status == 'ASSIGNED' %}<span class="badge use"><i class="dot"></i>Assigné</span>{% elif status == 'MAINTENANCE' %}<span class="badge fix"><i class="dot"></i>En maintenance</span>{% else %}<span class="badge out"><i class="dot"></i>Hors service</span>{% endif %}

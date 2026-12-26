@@ -1,9 +1,8 @@
 import random
-from django.db.models.signals import pre_save, post_save, post_delete
+from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
 from django.core.mail import send_mail
 from django.conf import settings
-from django.core.cache import cache
 from .models import User, Role, Ticket, MaintenanceReport, Device, DeviceHistory
 from allauth.account.models import EmailAddress
 
@@ -94,19 +93,11 @@ def auto_log_device_history(sender, instance, created, **kwargs):
         if old_status and old_status != instance.status:
             DeviceHistory.objects.create(
                 device=instance, 
-                action=f"Auto: Passage de {old_status} à {instance.status}"
+                action=f"État : {dict(Device.STATUS_CHOICES).get(old_status, old_status)} → {instance.get_status_display()}"
             )
         
         # Détection changement d'affectation
         old_assigned = getattr(instance, '_old_assigned', None)
         if old_assigned != instance.assigned_to:
             name = instance.assigned_to.username if instance.assigned_to else "Personne (Remis en stock)"
-            DeviceHistory.objects.create(device=instance, action=f"Auto: Affecté à {name}")
-
-# --- CACHE INVALIDATION ---
-
-@receiver([post_save, post_delete], sender=Device)
-@receiver([post_save, post_delete], sender=Ticket)
-def clear_dashboard_cache(sender, **kwargs):
-    """Vider le cache du dashboard admin quand les données changent."""
-    cache.delete('admin_dashboard_stats')
+            DeviceHistory.objects.create(device=instance, action=f"Affecté à {name}")

@@ -1,0 +1,1 @@
+{% if e is None %}Pas de période précédente à comparer{% elif e == 0 %}Stable par rapport à la période précédente{% elif e > 0 %}<b class="up">+{{ e }} %</b> par rapport à la période précédente{% else %}<b class="down">{{ e }} %</b> par rapport à la période précédente{% endif %}

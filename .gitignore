@@ -23,5 +23,6 @@ ENV/
 scratch/
 
 # Media and Static
-/static/
 /media/
+
+node_modules/

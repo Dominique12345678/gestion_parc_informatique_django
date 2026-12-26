@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {"build": "esbuild accueil.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=../static/js/accueil.js"},
+  "dependencies": {"three": "0.188.0"},
+  "devDependencies": {"esbuild": "^0.25.0"}
+}

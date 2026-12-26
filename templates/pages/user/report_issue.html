@@ -1,15 +1,4 @@
-{% extends base_template|default:"base.html" %}
-
-{% block content %}
-    {% if not base_template or base_template == "base.html" %}
-        <div class="px-8 py-24 pb-40 max-w-2xl mx-auto">
-            {% include "pages/user/_report_content.html" %}
-        </div>
-    {% else %}
-        {{ block.super }}
-    {% endif %}
-{% endblock %}
-
+{% extends "admin_base.html" %}
 {% block admin_content %}
-    {% include "pages/user/_report_content.html" %}
+{% include "pages/user/_report_content.html" %}
 {% endblock %}

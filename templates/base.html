@@ -1,78 +1,38 @@
-<!DOCTYPE html>
-<html lang="fr" class="scroll-smooth" data-theme="light">
-
+{% load static %}<!DOCTYPE html>
+<html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>G-Parc | Gestion Intelligente</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}G-Parc, gestion de parc informatique{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/modern.css' %}">
-    
     <script>
-        // Gestion du Thème
-        const theme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') document.documentElement.classList.add('dark');
-        
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light';
         function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme');
-            const target = current === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', target);
-            localStorage.setItem('theme', target);
-            if (target === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = t;
+            localStorage.setItem('theme', t);
         }
     </script>
 </head>
-
-<body class="bg-[var(--bg)] text-[var(--text)] transition-colors duration-500 font-sans">
-    {% block navbar %}
-    {% include 'layouts/_navbar.html' %}
-    {% endblock %}
-
-    {% block content %}{% endblock %}
-
-    {% block footer %}
-    {% include 'layouts/_footer.html' %}
-    {% endblock %}
-
-
+<body class="{% block body_class %}{% endblock %}">
+    {% include 'layouts/_icons.html' %}
+    {% block navbar %}{% include 'layouts/_navbar.html' %}{% endblock %}
+    <main>{% block content %}{% endblock %}</main>
+    {% block footer %}{% include 'layouts/_footer.html' %}{% endblock %}
     {% if messages %}
-    <div id="messages-container" class="fixed top-6 md:top-24 right-4 md:right-6 left-4 md:left-auto z-[60] space-y-4">
-        {% for message in messages %}
-        <div class="message-item glass px-6 py-4 rounded-2xl border border-[var(--glass-border)] shadow-2xl {% if message.tags == 'error' %}text-red-500 border-red-500/20{% else %}text-emerald-500 border-emerald-500/20{% endif %} text-sm md:text-base text-center md:text-left transition-all duration-500">
-            {{ message }}
-        </div>
-        {% endfor %}
+    <div id="messages-container" role="status">
+        {% for message in messages %}<div class="message-item {% if message.tags == 'error' %}out{% elif message.tags == 'warning' %}fix{% else %}ok{% endif %}">{{ message }}</div>{% endfor %}
     </div>
     <script>
         setTimeout(() => {
-            const container = document.getElementById('messages-container');
-            if (container) {
-                container.style.opacity = '0';
-                setTimeout(() => container.remove(), 500);
-            }
+            const c = document.getElementById('messages-container');
+            if (c) { c.style.opacity = '0'; setTimeout(() => c.remove(), 500); }
         }, 5000);
     </script>
     {% endif %}
 </body>
-
 </html>

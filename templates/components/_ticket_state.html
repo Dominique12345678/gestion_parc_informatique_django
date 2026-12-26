@@ -1,0 +1,1 @@
+{% if ticket.is_resolved %}<span class="badge ok"><i class="dot"></i>Résolu</span>{% elif ticket.priority == 'HIGH' %}<span class="badge out"><i class="dot"></i>Ouvert, priorité haute</span>{% else %}<span class="badge fix"><i class="dot"></i>Ouvert</span>{% endif %}
